@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>반짝반짝 소원 트리 · 마음 장식</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f8f1e5;color:#244339;font:18px 'Malgun Gothic',sans-serif}main{max-width:1120px;margin:auto;padding:24px}h1{margin:0;font-size:34px}header p{margin:10px 0 22px}section{display:grid;grid-template-columns:minmax(280px,600px) 1fr;gap:26px}canvas{width:100%;background:#163c35;border-radius:28px;touch-action:none;outline-offset:5px}aside{background:#fffaf0;padding:24px;border-radius:24px}button,input,select{font:inherit}button{border:1px solid #cbd2c3;background:white;border-radius:14px;padding:12px;cursor:pointer;min-height:48px;color:#244339}button:hover,button[aria-pressed=true]{background:#f7d892;border-color:#ae7845}button:focus-visible{outline:3px solid #9a563e}label{display:block;font-weight:bold;margin:18px 0 8px}input{width:100%;padding:12px;border:1px solid #bdcbbb;border-radius:10px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.primary{background:#d8e8d0}small{display:block;line-height:1.6;color:#547064}.status{min-height:52px;font-weight:bold;margin:12px 0}footer{font-size:14px;line-height:1.7;margin-top:18px}@media(max-width:740px){section{grid-template-columns:1fr}main{padding:14px}h1{font-size:28px}}
+
+.heart-card{margin:18px 0;padding:18px;border:2px solid #e7cf9f;border-radius:18px;background:#fff5df}.heart-card h2{font-size:21px;margin:0 0 8px}.heart-card textarea{width:100%;font:inherit;padding:12px;border:1px solid #bdcbbb;border-radius:10px;resize:vertical;min-height:96px}.heart-card[hidden]{display:none}.saved{padding:12px 16px;background:#e6efdf;border-radius:14px;margin-bottom:18px;font-size:15px}.selected-note{background:#fff;border-radius:10px;padding:10px;margin:10px 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.quiet{font-size:15px}.saved button{font-size:14px;padding:7px 10px;min-height:38px;margin-left:8px}#tree{cursor:crosshair}#tree:active{cursor:grabbing}button:disabled{opacity:.55;cursor:default}textarea:focus-visible,input:focus-visible{outline:3px solid #9a563e;outline-offset:2px}
+</style><main><header><h1>반짝반짝 소원 트리</h1><p>친구를 생각하며 꾸미고, 그림 편지를 써서 마음을 전해요.</p></header><div class="saved"><span id="saveState" role="status" aria-live="polite">작품을 이 브라우저에 자동 저장해요.</span><button id="discardDraft" type="button">저장 작품 지우기</button></div><section><div><canvas id="tree" width="600" height="960" tabindex="0" aria-label="트리 꾸미기. 클릭하여 장식 추가. 장식을 끌어서 이동. 선택 장식은 방향키로 이동, Delete로 삭제. 오른쪽에서 마음 카드 작성."></canvas></div><aside><b>1. 장식을 골라요</b><div class="row" id="tools"><button data-kind="star" aria-pressed="true">⭐ 별</button><button data-kind="ball" aria-pressed="false">🔴 동그라미</button><button data-kind="heart" aria-pressed="false">💛 마음</button><button data-kind="gift" aria-pressed="false">🎁 선물</button></div><small>트리를 톡 누르면 장식이 생겨요. 장식은 손가락이나 마우스로 끌어 옮겨요. 장식을 고르면 마음 카드를 쓸 수 있어요.</small><div class="row"><button id="remove">선택 장식 빼기</button><button id="undo">하나 되돌리기</button></div><div class="heart-card" id="ornamentCard" hidden aria-labelledby="cardHeading">
+<h2 id="cardHeading">⭐ 장식 속 마음 카드</h2>
+<small id="cardHint">이 장식에 담고 싶은 마음을 적어요. 선생님이 아이의 말을 받아 적어도 좋아요.</small>
+<label for="ornamentTo">누구에게?</label><input id="ornamentTo" maxlength="30" placeholder="예: 같이 놀아 준 친구에게">
+<label for="ornamentMessage">어떤 마음인가요?</label><textarea id="ornamentMessage" maxlength="160" aria-describedby="cardHint" placeholder="예: 오늘 블록을 같이 쌓아 줘서 고마워!"></textarea>
+<div id="cardPreview" class="selected-note" aria-live="off"></div>
+<small>입력하면 바로 저장돼요. 완성한 마음 카드는 ‘마음 카드 모음 저장’으로 남길 수 있어요.</small>
+<div class="row"><button id="closeCard" type="button">카드 닫기</button></div>
+</div><div class="row"><button id="saveCards" type="button">마음 카드 모음 저장</button></div><label for="to">2. 누구에게 전할까요?</label><input id="to" maxlength="18" value="소중한 친구에게"><label for="wish">전하고 싶은 마음 한 줄</label><input id="wish" maxlength="36" value="우리 모두 따뜻한 겨울 보내요" aria-describedby="privacy"><label for="title">카드 제목</label><input id="title" maxlength="20" value="우리 반 소원 트리"><label>3. 아래 편지 칸에 그림을 그려요</label><div class="row"><button data-ink="#284f43" aria-pressed="true">초록 펜</button><button data-ink="#c24d49">빨강 펜</button><button data-ink="#426ba8">파랑 펜</button><button id="eraser">지우개</button><button id="letterUndo">그림 되돌리기</button><button id="letterClear">편지 지우기</button></div><small>왼쪽 카드의 하얀 편지 칸에 손가락이나 마우스로 그려요. 글로 전해도 좋아요.</small><div class="row"><button id="png" class="primary">그림 PNG 저장</button><button id="gif" class="primary">반짝 GIF 저장</button></div><div class="row"><button id="share">저장한 카드 전하기</button></div><button id="clear">처음부터 꾸미기</button><div role="status" aria-live="polite" class="status" id="status">장식은 최대 40개까지 넣을 수 있어요.</div><small id="privacy">이메일·이름을 수집하지 않아요. 입력과 장식, 마음 카드, 그림 편지는 이 브라우저에 자동 임시 저장돼요. 같은 파일을 같은 브라우저로 다시 열면 이어 할 수 있어요. 공용 기기에서는 놀이 후 ‘저장 작품 지우기’를 눌러 주세요. 저장 파일을 공유하면 적은 소원도 함께 보여요.</small></aside></section><footer>교사와 함께 사용해요. 아이의 실명·개인정보 대신 함께 나누고 싶은 마음을 적어요. 웹주소를 나누어도 내 장식이 함께 전송되지는 않아요. GIF는 12장면이 반복되는 카드예요. 그림 편지도 저장됩니다. 움직임이 불편하면 PNG로 저장해요.</footer></main>
+<script>
+'use strict';
+const c=document.getElementById('tree'),ctx=c.getContext('2d'),statusEl=document.getElementById('status');let ornaments=[],selected=-1,kind='star',busy=false;
+const letter=document.createElement("canvas");letter.width=520;letter.height=210;const lg=letter.getContext("2d");let strokes=[],activeStroke=null,ink="#284f43",erase=false;const toEl=document.getElementById("to");
+function drawLetter(){lg.clearRect(0,0,520,210);for(const st of strokes){lg.save();lg.globalCompositeOperation=st.erase?"destination-out":"source-over";lg.strokeStyle=st.ink;lg.lineWidth=st.erase?22:5;lg.lineCap="round";lg.lineJoin="round";lg.beginPath();st.points.forEach((p,i)=>i?lg.lineTo(p.x,p.y):lg.moveTo(p.x,p.y));if(st.points.length===1)lg.lineTo(st.points[0].x+.1,st.points[0].y);lg.stroke();lg.restore()}redraw()}
+const titleEl=document.getElementById('title'),wishEl=document.getElementById('wish');
+function star(g,x,y,r,col){g.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fillStyle=col;g.fill()}
+function drawOrn(g,o,frame){let {x,y,k}=o;g.save();g.translate(x,y);g.shadowColor='#ffe1a0';g.shadowBlur=frame%4===0?13:3;
+if(k==='star')star(g,0,0,17,'#ffd876');
+if(k==='ball'){g.fillStyle='#df7c70';g.beginPath();g.arc(0,0,15,0,Math.PI*2);g.fill();g.fillStyle='#fff4cf';g.fillRect(-4,-18,8,5)}
+if(k==='heart'){g.fillStyle='#f2be80';g.beginPath();g.moveTo(0,15);g.bezierCurveTo(-35,-5,-12,-28,0,-10);g.bezierCurveTo(12,-28,35,-5,0,15);g.fill()}
+if(k==='gift'){g.fillStyle='#e7ad8c';g.fillRect(-17,-13,34,29);g.fillStyle='#fff0b3';g.fillRect(-3,-13,6,29);g.fillRect(-17,-3,34,5)}
+g.restore()}
+function wrap(g,text,x,y,max){let line='',dy=0;for(const ch of text){if(g.measureText(line+ch).width>max){g.fillText(line,x,y+dy);line='';dy+=29}line+=ch}g.fillText(line,x,y+dy)}
+function paint(g,frame=0,showSelection=true){g.clearRect(0,0,600,960);g.fillStyle='#183e36';g.fillRect(0,0,600,960);g.fillStyle='#f7edce';g.textAlign='center';g.font='bold 29px Malgun Gothic';g.fillText(titleEl.value,300,51);
+for(let i=0;i<28;i++){let x=(i*83+23)%590,y=80+(i*47+frame*3)%510;g.fillStyle='rgba(255,248,216,.6)';g.beginPath();g.arc(x,y,1.5+i%3,0,7);g.fill()}
+g.fillStyle='#986c48';g.fillRect(278,535,44,64);['#2d7962','#3b8d6d','#4b9f77'].forEach((col,i)=>{g.fillStyle=col;g.beginPath();g.moveTo(300,95+i*95);g.lineTo(115-i*28,362+i*102);g.lineTo(485+i*28,362+i*102);g.closePath();g.fill()});star(g,300,108,32,'#ffe5a2');
+g.strokeStyle='#e6d6a7';g.lineWidth=3;g.beginPath();g.moveTo(239,250);g.bezierCurveTo(260,286,355,270,383,305);g.bezierCurveTo(450,370,165,350,172,428);g.bezierCurveTo(174,478,422,439,459,492);g.stroke();
+ornaments.forEach((o,i)=>{drawOrn(g,o,frame+i);if(showSelection&&i===selected){g.strokeStyle='#fff9df';g.lineWidth=2;g.strokeRect(o.x-23,o.y-24,46,48)}});
+g.fillStyle='#f7edce';g.font='21px Malgun Gothic';wrap(g,wishEl.value,300,638,510);g.font='15px Malgun Gothic';g.fillText(toEl.value,300,686);g.fillStyle='#fffaf0';g.fillRect(40,700,520,210);g.drawImage(letter,40,700);g.fillStyle='#f7edce';g.fillText('내 그림에 마음을 담아 전해요',300,944)}
+function redraw(){paint(ctx)}
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+c.addEventListener('pointerdown',e=>{let rr=c.getBoundingClientRect(),px=(e.clientX-rr.left)*600/rr.width,py=(e.clientY-rr.top)*960/rr.height;if(px>=40&&px<=560&&py>=700&&py<=910){e.preventDefault();activeStroke={ink,erase,points:[{x:px-40,y:py-700}]};strokes.push(activeStroke);c.setPointerCapture(e.pointerId);drawLetter();return;}e.preventDefault();let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*960/r.height;let hit=ornaments.findIndex(o=>Math.hypot(o.x-x,o.y-y)<25);if(hit>=0){selected=hit;statusEl.textContent='방향키로 이동하거나 선택 장식을 빼보세요.'}else if(y<590&&y>145&&x>55&&x<545&&ornaments.length<40){ornaments.push({x,y,k:kind});selected=ornaments.length-1;statusEl.textContent='장식 '+ornaments.length+'개!'}else statusEl.textContent='트리 안쪽을 톡 눌러주세요. 장식은 40개까지예요.';c.focus();redraw()});
+c.onkeydown=e=>{if(e.key==='Enter'&&ornaments.length<40){ornaments.push({x:300,y:360,k:kind});selected=ornaments.length-1}else if(selected>=0){let o=ornaments[selected];if(e.key==='Delete'){ornaments.splice(selected,1);selected=-1}else if(e.key.startsWith('Arrow')){o.x=Math.max(65,Math.min(535,o.x+(e.key==='ArrowRight'?8:e.key==='ArrowLeft'?-8:0)));o.y=Math.max(150,Math.min(580,o.y+(e.key==='ArrowDown'?8:e.key==='ArrowUp'?-8:0)))}else return}else return;e.preventDefault();redraw()};
+document.getElementById('remove').onclick=()=>{if(selected>=0)ornaments.splice(selected,1);selected=-1;redraw()};
+document.getElementById('undo').onclick=()=>{ornaments.pop();selected=-1;redraw()};
+document.getElementById('clear').onclick=()=>{if(confirm('트리 장식을 모두 지울까요? 장식에 담은 마음 카드도 함께 지워져요.')){ornaments=[];selected=-1;redraw()}};
+titleEl.oninput=wishEl.oninput=toEl.oninput=redraw;
+c.addEventListener("pointermove",e=>{if(!activeStroke)return;e.preventDefault();const r=c.getBoundingClientRect();activeStroke.points.push({x:Math.max(0,Math.min(520,(e.clientX-r.left)*600/r.width-40)),y:Math.max(0,Math.min(210,(e.clientY-r.top)*960/r.height-700))});drawLetter()});function finishStroke(){activeStroke=null}c.addEventListener("pointerup",finishStroke);c.addEventListener("pointercancel",finishStroke);c.addEventListener("lostpointercapture",finishStroke);
+document.querySelectorAll("[data-ink]").forEach(b=>b.onclick=()=>{ink=b.dataset.ink;erase=false;document.querySelectorAll("[data-ink]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});document.getElementById("eraser").onclick=()=>{erase=true;statusEl.textContent="하얀 편지 칸에서 지울 부분을 문질러요."};document.getElementById("letterUndo").onclick=()=>{strokes.pop();drawLetter()};document.getElementById("letterClear").onclick=()=>{if(confirm("그림 편지를 모두 지울까요?")){strokes=[];drawLetter()}};
+document.getElementById("share").onclick=()=>{paint(ctx,0,false);c.toBlob(async b=>{if(!b){statusEl.textContent="PNG로 저장한 뒤 사진 첨부로 보내주세요.";return}const file=new File([b],"마음트리카드.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"마음을 담은 트리 카드"});statusEl.textContent="공유 창을 닫았어요. 전송 여부는 선택한 앱에서 확인해요."}catch(e){statusEl.textContent="공유를 마치지 않았어요. PNG로 저장해서 보내도 좋아요."}}else{download(b,"마음트리카드.png");statusEl.textContent="카드를 저장했어요. 알림장·카카오톡에서 사진이나 파일로 첨부해요."}});redraw()};
+function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+document.getElementById('png').onclick=()=>{paint(ctx,0,false);c.toBlob(b=>{if(b)download(b,'소원트리.png');else statusEl.textContent='저장하지 못했어요. 화면 캡처로 남겨보세요.'});redraw()};
+function gifBytes(frames,w,h){const out=[];let push=(...v)=>out.push(...v),word=n=>push(n&255,n>>8);push(...[...'GIF89a'].map(x=>x.charCodeAt(0)));word(w);word(h);push(247,0,0);for(let i=0;i<256;i++)push(Math.round((i>>5)*255/7),Math.round((i>>2&7)*255/7),(i&3)*85);push(33,255,11,...[...'NETSCAPE2.0'].map(x=>x.charCodeAt(0)),3,1,0,0,0);
+for(const rgba of frames){push(33,249,4,0,12,0,0,0,44);word(0);word(0);word(w);word(h);push(0,8);let bytes=[],bits=0,acc=0,count=0;function code(n){acc|=n<<bits;bits+=9;while(bits>=8){bytes.push(acc&255);acc>>>=8;bits-=8}}code(256);for(let j=0;j<rgba.length;j+=4){if(count===200){code(256);count=0}code((rgba[j]>>5)<<5|(rgba[j+1]>>5)<<2|(rgba[j+2]>>6));count++}code(257);if(bits)bytes.push(acc&255);for(let p=0;p<bytes.length;p+=255){let a=bytes.slice(p,p+255);push(a.length,...a)}push(0)}push(59);return new Uint8Array(out)}
+document.getElementById('gif').onclick=async()=>{if(busy)return;busy=true;let btn=document.getElementById('gif');btn.disabled=true;statusEl.textContent='반짝이는 카드를 만들고 있어요…';try{await new Promise(r=>setTimeout(r,20));let off=document.createElement('canvas');off.width=300;off.height=480;let g=off.getContext('2d'),frames=[];for(let i=0;i<12;i++){g.save();g.scale(.5,.5);paint(g,i,false);g.restore();frames.push(g.getImageData(0,0,300,480).data)}download(new Blob([gifBytes(frames,300,480)],{type:'image/gif'}),'반짝소원트리.gif');statusEl.textContent='GIF 카드를 저장했어요. 다운로드 폴더를 확인해요.'}catch(e){statusEl.textContent='GIF 저장이 어려워요. PNG 그림 저장을 이용해 주세요.'}finally{busy=false;btn.disabled=false;redraw()}};
+redraw();
+</script><script>
+'use strict';
+// All draft data remains in this browser. No server or external library is used.
+const draftKey = 'wish-tree.draft.v2';
+const saveState = document.getElementById('saveState');
+const cardPanel = document.getElementById('ornamentCard');
+const cardTo = document.getElementById('ornamentTo');
+const cardMessage = document.getElementById('ornamentMessage');
+const cardPreview = document.getElementById('cardPreview');
+const kindNames = {star:'⭐ 별',ball:'🔴 동그라미',heart:'💛 마음',gift:'🎁 선물'};
+let saveTimer = null, cardIndex = -1, cardHidden = false, drag = null;
+const baseRedraw = redraw;
+function updateCard() {
+  const o = ornaments[selected];
+  cardPanel.hidden = !o || cardHidden;
+  if (!o || cardHidden) { cardIndex = -1; return; }
+  document.getElementById('cardHeading').textContent = kindNames[o.k] + ' 속 마음 카드';
+  // Do not rewrite a focused editor or move its caret on each redraw.
+  if (cardIndex !== selected || document.activeElement !== cardTo) cardTo.value = o.to || '';
+  if (cardIndex !== selected || document.activeElement !== cardMessage) cardMessage.value = o.message || '';
+  cardIndex = selected;
+  cardPreview.textContent = [o.to, o.message].filter(Boolean).join('\n') || '아직 비어 있는 마음 카드예요. 이야기를 담아 보세요.';
+}
+function persistDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try {
+    localStorage.setItem(draftKey, JSON.stringify({version:2, savedAt:Date.now(), ornaments, strokes,
+      title:titleEl.value, wish:wishEl.value, to:toEl.value}));
+    saveState.textContent = '✓ 이 브라우저에 임시 저장했어요. 다시 열면 이어 할 수 있어요.';
+  } catch (e) {
+    saveState.textContent = '자동 저장을 사용할 수 없어요. 창을 닫기 전에 PNG와 마음 카드 모음을 저장해 주세요.';
+  }
+}
+function queueSave() { clearTimeout(saveTimer); saveTimer = setTimeout(persistDraft, 350); }
+redraw = function() { baseRedraw(); updateCard(); queueSave(); };
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(draftKey);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.version !== 2 || !Array.isArray(d.ornaments) || !Array.isArray(d.strokes)) throw new Error('invalid draft');
+    const finite = Number.isFinite;
+    ornaments = d.ornaments.slice(0,40).filter(o=>o && kindNames[o.k] && finite(o.x) && finite(o.y)).map(o=>({
+      k:o.k,x:Math.max(65,Math.min(535,o.x)),y:Math.max(150,Math.min(580,o.y)),
+      to:typeof o.to==='string'?o.to.slice(0,30):'', message:typeof o.message==='string'?o.message.slice(0,160):''
+    }));
+    strokes = d.strokes.filter(st=>st && Array.isArray(st.points) && /^#[0-9a-f]{6}$/i.test(st.ink)).map(st=>({
+      ink:st.ink,erase:!!st.erase,points:st.points.filter(p=>p&&finite(p.x)&&finite(p.y)).map(p=>({x:Math.max(0,Math.min(520,p.x)),y:Math.max(0,Math.min(210,p.y))}))
+    }));
+    if (typeof d.title === 'string') titleEl.value=d.title.slice(0,20);
+    if (typeof d.wish === 'string') wishEl.value=d.wish.slice(0,36);
+    if (typeof d.to === 'string') toEl.value=d.to.slice(0,18);
+    selected=-1; drawLetter();
+    saveState.textContent='✓ 지난 작품을 불러왔어요. 이어서 꾸며 보세요!';
+  } catch(e) { saveState.textContent='이전 작품을 불러올 수 없어요. 새로 꾸미고 PNG로도 남겨 주세요.'; }
+}
+function point(e) {
+  const r=c.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*960/r.height};
+}
+// Capture phase replaces only ornament handling. Original letter drawing remains intact.
+c.addEventListener('pointerdown', e=>{
+  if (e.isPrimary === false || (e.button !== undefined && e.button !== 0)) { e.stopImmediatePropagation(); return; }
+  const p=point(e);
+  if(p.x>=40&&p.x<=560&&p.y>=700&&p.y<=910) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  let hit=-1;
+  for(let i=ornaments.length-1;i>=0;i--) if(Math.hypot(ornaments[i].x-p.x,ornaments[i].y-p.y)<25){hit=i;break;}
+  if(hit>=0){
+    selected=hit;cardHidden=false;
+    const o=ornaments[hit];
+    drag={id:e.pointerId,index:hit,startX:p.x,startY:p.y,dx:p.x-o.x,dy:p.y-o.y,moved:false};
+    c.setPointerCapture(e.pointerId);
+    statusEl.textContent='장식을 골랐어요. 끌어 옮기거나 오른쪽에 마음을 적어요.';
+  }else if(p.y>145&&p.y<590&&p.x>55&&p.x<545&&ornaments.length<40){
+    ornaments.push({x:Math.max(65,Math.min(535,p.x)),y:Math.max(150,Math.min(580,p.y)),k:kind,to:'',message:''});
+    selected=ornaments.length-1;cardHidden=false;
+    statusEl.textContent='장식 '+ornaments.length+'개! 이 장식에 마음을 담아 보세요.';
+  }else{statusEl.textContent=ornaments.length>=40?'장식은 40개까지예요. 기존 장식을 골라 마음을 적어 보세요.':'트리 안쪽을 톡 눌러 주세요.';}
+  c.focus();redraw();
+},true);
+c.addEventListener('pointermove',e=>{
+  if(!drag || e.pointerId!==drag.id)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const p=point(e), o=ornaments[drag.index];
+  if(!o)return;
+  if(!drag.moved && Math.hypot(p.x-drag.startX,p.y-drag.startY)<4)return;
+  drag.moved=true;
+  o.x=Math.max(65,Math.min(535,p.x-drag.dx));o.y=Math.max(150,Math.min(580,p.y-drag.dy));
+  baseRedraw();queueSave();
+},true);
+function finishDrag(e){
+  if(!drag || e.pointerId!==drag.id)return;
+  const id=drag.id;drag=null;
+  if(c.hasPointerCapture(id))c.releasePointerCapture(id);
+  redraw();persistDraft();
+}
+c.addEventListener('pointerup',finishDrag,true);
+c.addEventListener('pointercancel',finishDrag,true);
+c.addEventListener('lostpointercapture',finishDrag,true);
+function saveCard(){
+  const o=ornaments[selected];if(!o)return;
+  o.to=cardTo.value.slice(0,30);o.message=cardMessage.value.slice(0,160);
+  updateCard();queueSave();
+}
+cardTo.addEventListener('input',saveCard);cardMessage.addEventListener('input',saveCard);
+document.getElementById('closeCard').onclick=()=>{cardHidden=true;updateCard();c.focus();};
+// Keyboard-created ornaments can open a card too.
+c.addEventListener('keydown',e=>{if(e.key==='Enter'){cardHidden=false;updateCard();}});
+document.getElementById('discardDraft').onclick=()=>{
+  if(!confirm('자동 저장한 작품과 현재 장식·마음 카드·그림 편지를 모두 지울까요?'))return;
+  clearTimeout(saveTimer);drag=null;activeStroke=null;ornaments=[];strokes=[];selected=-1;cardIndex=-1;
+  titleEl.value='우리 반 소원 트리';wishEl.value='우리 모두 따뜻한 겨울 보내요';toEl.value='소중한 친구에게';
+  drawLetter();clearTimeout(saveTimer);saveTimer=null;
+  try{localStorage.removeItem(draftKey);saveState.textContent='저장 작품을 지웠어요. 새로 꾸미면 다시 자동 저장돼요.';}
+  catch(e){saveState.textContent='브라우저 저장 공간에 접근할 수 없어요. 공용 기기라면 브라우저의 사이트 데이터를 지워 주세요.';}
+};
+// Separate text export preserves interactive notes that cannot fit in the tree PNG/GIF.
+document.getElementById('saveCards').onclick=()=>{
+  const entries=ornaments.map((o,i)=>({o,i})).filter(({o})=>o.to||o.message);
+  if(!entries.length){statusEl.textContent='장식을 골라 마음을 먼저 적어 주세요.';return;}
+  const text=[titleEl.value,toEl.value,wishEl.value,'',...entries.map(({o,i})=>[
+    '장식 '+(i+1)+' · '+kindNames[o.k],o.to?'받는 이: '+o.to:'',o.message||''
+  ].filter(Boolean).join('\r\n'))].join('\r\n\r\n');
+  download(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}),'트리-마음카드-모음.txt');
+  statusEl.textContent='장식별 마음 카드 모음을 저장했어요. 트리 그림과 함께 전해 주세요.';
+};
+window.addEventListener('pagehide',()=>{if(saveTimer)persistDraft();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveTimer)persistDraft();});
+loadDraft();updateCard();
+
+</script></html>
