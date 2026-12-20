@@ -13,3 +13,5 @@ https://edupoplab.github.io/christmas-wish-tree/
 HTML 하나로 오프라인에서도 실행할 수 있습니다. 작품은 브라우저에 저장되며 주소 공유로 작품이 전송되지는 않습니다. 다른 기기로 옮길 때는 작품 백업 파일을 사용하세요.
 
 Pretendard 글꼴을 포함하며 SIL Open Font License 1.1을 따릅니다. FONT-LICENSE.txt를 참고하세요.
+
+처음 사용하는 선생님을 위해 화면 위에 3단계 안내와 사용 도움말을 제공합니다. 그림(PNG), 움직이는 그림(GIF), 장식에 쓴 편지(TXT), 수정용 파일(JSON)의 차이를 저장 창에서 확인할 수 있습니다. 글자 편지는 선택 사항이며 장식을 눌러 입력합니다.
