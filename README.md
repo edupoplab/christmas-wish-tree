@@ -18,3 +18,5 @@ https://edupoplab.github.io/christmas-wish-tree/
 작품은 사용한 브라우저의 localStorage에 저장됩니다. 주소만 공유하면 작품이 전송되지 않습니다. 브라우저나 실행 환경을 바꾸기 전에 JSON 작품 파일로 보관하고, 공용 기기는 사용 후 선생님 메뉴에서 작품을 지워 주세요.
 
 Pretendard 글꼴을 포함하며 SIL Open Font License 1.1을 따릅니다. FONT-LICENSE.txt를 참고하세요.
+
+크리스마스 장식 상자에는 별·방울·하트·선물·사탕 지팡이·양말·종·눈사람 8종과 6가지 색이 있습니다. 도구 상자는 데스크톱·태블릿에서 내용에 맞게 높이가 줄어들며, 나무에는 눈 쌓인 가지·컬러 전구·웃는 별을 그립니다. 유아용 화면과 완성 그림은 둥근 Jua 글꼴을 사용합니다. Jua는 SIL Open Font License 1.1이며 JUA-LICENSE.txt를 참고하세요.
